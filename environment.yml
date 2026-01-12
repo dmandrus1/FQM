@@ -1,0 +1,34 @@
+name: convex
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  # Core scientific stack
+  - numpy>=1.26
+  - scipy
+  - pandas
+  - matplotlib
+  - networkx
+  - sympy
+  - tqdm
+  # Materials / atomistics
+  - ase>=3.22
+  - spglib
+  - pymatgen>=2024.8.24
+  # Plotly static image support
+  - plotly>=5.24
+  - kaleido
+  # HTTP + parsers (avoid RequestsDependencyWarning)
+  - requests>=2.32
+  - charset-normalizer>=3.3
+  # Jupyter-friendly extras (optional)
+  - ipython
+  - ipykernel
+  - pip:
+      # FAIR Chemistry (eSEN/UMA, etc.). Install via pip inside the conda env.
+      - fairchem-core>=2.0
+      # PyTorch (CPU / MPS on Apple Silicon)
+      - torch>=2.3
+      # Materials Project API client
+      - mp-api>=0.44

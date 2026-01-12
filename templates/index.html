@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLIP Workflow GUI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f7f7f7;
+            border-bottom: 2px solid #ddd;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            background: none;
+            font-size: 1em;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab:hover {
+            background: #eee;
+            color: #333;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        button.run-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+        
+        button.run-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.run-btn:active {
+            transform: translateY(0);
+        }
+        
+        button.run-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .output-section {
+            margin-top: 30px;
+            border-top: 2px solid #ddd;
+            padding-top: 20px;
+        }
+        
+        .output-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        #output-console {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .status-message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .help-text {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .help-text h4 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+        
+        .help-text p {
+            margin: 5px 0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 MLIP Workflow GUI</h1>
+            <p>Materials Discovery with Fairchem & Pymatgen</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="openTab(event, 'download')">1. Download CIFs</button>
+            <button class="tab" onclick="openTab(event, 'replace')">2. Replace Element</button>
+            <button class="tab" onclick="openTab(event, 'relax')">3. Batch Relax</button>
+            <button class="tab" onclick="openTab(event, 'phasediagram')">4. Phase Diagram</button>
+        </div>
+        
+        <!-- Tab 1: Download CIFs -->
+        <div id="download" class="tab-content active">
+            <div class="help-text">
+                <h4>Download CIFs from Materials Project</h4>
+                <p>Download crystal structures for a chemical system (e.g., Co Sb for cobalt-antimony compounds)</p>
+            </div>
+            
+            <div class="form-group">
+                <label>Elements (space-separated, e.g., "Co Sb")</label>
+                <input type="text" id="download_elements" placeholder="Co Sb">
+                <small>Enter at least 2 element symbols</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Output Directory</label>
+                <input type="text" id="download_out_dir" placeholder="CoSb_cifs">
+                <small>Leave empty for auto-generated name</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Materials Project API Key</label>
+                <input type="text" id="download_api_key" placeholder="Leave empty to use MP_API_KEY env variable">
+                <small>Get your key from materialsproject.org</small>
+            </div>
+            
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="download_conventional">
+                <label for="download_conventional">Use conventional standard cells</label>
+            </div>
+            
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="download_dedupe">
+                <label for="download_dedupe">Keep only one CIF per formula</label>
+            </div>
+            
+            <button class="run-btn" onclick="runDownload()">Download CIFs</button>
+        </div>
+        
+        <!-- Tab 2: Replace Element -->
+        <div id="replace" class="tab-content">
+            <div class="help-text">
+                <h4>Replace Element in CIF</h4>
+                <p>Substitute one element for another in a crystal structure (e.g., Si → Sn)</p>
+            </div>
+            
+            <div class="form-group">
+                <label>Input CIF File</label>
+                <input type="text" id="replace_input_cif" placeholder="/path/to/input.cif">
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>From Element</label>
+                    <input type="text" id="replace_from_elem" placeholder="Si">
+                </div>
+                
+                <div class="form-group">
+                    <label>To Element</label>
+                    <input type="text" id="replace_to_elem" placeholder="Sn">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Output CIF File</label>
+                <input type="text" id="replace_output_cif" placeholder="/path/to/output.cif (optional)">
+                <small>Leave empty for auto-generated name</small>
+            </div>
+            
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="replace_conventional">
+                <label for="replace_conventional">Standardize to conventional cell</label>
+            </div>
+            
+            <button class="run-btn" onclick="runReplace()">Replace Element</button>
+        </div>
+        
+        <!-- Tab 3: Batch Relax -->
+        <div id="relax" class="tab-content">
+            <div class="help-text">
+                <h4>Batch Relax Structures with Fairchem</h4>
+                <p>Relax all CIF files in a directory using machine learning potentials and export energies to CSV</p>
+            </div>
+            
+            <div class="form-group">
+                <label>Input Directory (containing .cif files)</label>
+                <input type="text" id="relax_input_dir" placeholder="CoSb_cifs">
+            </div>
+            
+            <div class="form-group">
+                <label>Output CSV File</label>
+                <input type="text" id="relax_output_csv" placeholder="results.csv">
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>Model</label>
+                    <select id="relax_model">
+                        <option value="uma-s-1p1">uma-s-1p1 (default)</option>
+                        <option value="uma-s-2p1">uma-s-2p1</option>
+                        <option value="uma-m-1p1">uma-m-1p1</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Device</label>
+                    <select id="relax_device">
+                        <option value="cpu">CPU (Mac compatible)</option>
+                        <option value="cuda">CUDA (NVIDIA GPU)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>Force Max (eV/Å)</label>
+                    <input type="number" id="relax_fmax" value="0.05" step="0.01" min="0.001">
+                </div>
+                
+                <div class="form-group">
+                    <label>Max Steps</label>
+                    <input type="number" id="relax_steps" value="500" step="50" min="10">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>Target Pressure (GPa)</label>
+                    <input type="number" id="relax_pressure" value="0.0" step="0.1">
+                </div>
+                
+                <div class="form-group">
+                    <label>CIF Pattern</label>
+                    <input type="text" id="relax_pattern" value="*.cif">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Outputs Directory</label>
+                <input type="text" id="relax_outputs_dir" placeholder="outputs_batch">
+                <small>Where to save relaxed structures and logs</small>
+            </div>
+            
+            <button class="run-btn" onclick="runRelax()">Start Relaxation</button>
+        </div>
+        
+        <!-- Tab 4: Phase Diagram -->
+        <div id="phasediagram" class="tab-content">
+            <div class="help-text">
+                <h4>Generate Phase Diagram</h4>
+                <p>Build a convex hull phase diagram from relaxed energies</p>
+            </div>
+            
+            <div class="form-group">
+                <label>Input CSV File</label>
+                <input type="text" id="pd_csv_file" placeholder="results.csv">
+            </div>
+            
+            <div class="form-group">
+                <label>Elements (space-separated, optional filter)</label>
+                <input type="text" id="pd_elements" placeholder="Co Sb">
+                <small>Leave empty to include all elements in CSV</small>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>Min Atoms (optional)</label>
+                    <input type="number" id="pd_min_atoms" placeholder="e.g., 1" min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label>Max Atoms (optional)</label>
+                    <input type="number" id="pd_max_atoms" placeholder="e.g., 100" min="1">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Plot Output Filename</label>
+                <input type="text" id="pd_label" value="pd_plot.png">
+            </div>
+            
+            <div class="form-group">
+                <label>Output Directory</label>
+                <input type="text" id="pd_out_dir" placeholder="Leave empty for current directory">
+            </div>
+            
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="pd_only_converged" checked>
+                <label for="pd_only_converged">Use only converged structures</label>
+            </div>
+            
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="pd_no_plot">
+                <label for="pd_no_plot">Skip plot generation (compute only)</label>
+            </div>
+            
+            <button class="run-btn" onclick="runPhaseDiagram()">Generate Phase Diagram</button>
+        </div>
+        
+        <!-- Output Console -->
+        <div class="output-section">
+            <h3>Console Output</h3>
+            <div id="status-message" class="status-message"></div>
+            <div id="output-console">Ready. Select a tool and click run...
+</div>
+        </div>
+    </div>
+    
+    <script>
+        let outputCheckInterval;
+        
+        function openTab(evt, tabName) {
+            const tabcontent = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            
+            const tabs = document.getElementsByClassName("tab");
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status-message');
+            statusDiv.textContent = message;
+            statusDiv.className = 'status-message ' + type;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        function startOutputPolling() {
+            if (outputCheckInterval) {
+                clearInterval(outputCheckInterval);
+            }
+            
+            outputCheckInterval = setInterval(() => {
+                fetch('/get_output')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.output) {
+                            const console = document.getElementById('output-console');
+                            console.textContent += data.output;
+                            console.scrollTop = console.scrollHeight;
+                        }
+                    })
+                    .catch(error => console.error('Error fetching output:', error));
+            }, 500);
+        }
+        
+        function runDownload() {
+            const data = {
+                elements: document.getElementById('download_elements').value,
+                out_dir: document.getElementById('download_out_dir').value,
+                api_key: document.getElementById('download_api_key').value,
+                conventional: document.getElementById('download_conventional').checked,
+                dedupe: document.getElementById('download_dedupe').checked
+            };
+            
+            runJob('/run_download', data, 'Download CIFs');
+        }
+        
+        function runReplace() {
+            const data = {
+                input_cif: document.getElementById('replace_input_cif').value,
+                from_elem: document.getElementById('replace_from_elem').value,
+                to_elem: document.getElementById('replace_to_elem').value,
+                output_cif: document.getElementById('replace_output_cif').value,
+                conventional: document.getElementById('replace_conventional').checked
+            };
+            
+            runJob('/run_replace', data, 'Replace Element');
+        }
+        
+        function runRelax() {
+            const data = {
+                input_dir: document.getElementById('relax_input_dir').value,
+                output_csv: document.getElementById('relax_output_csv').value,
+                model: document.getElementById('relax_model').value,
+                fmax: parseFloat(document.getElementById('relax_fmax').value),
+                steps: parseInt(document.getElementById('relax_steps').value),
+                pressure: parseFloat(document.getElementById('relax_pressure').value),
+                device: document.getElementById('relax_device').value,
+                outputs_dir: document.getElementById('relax_outputs_dir').value,
+                pattern: document.getElementById('relax_pattern').value
+            };
+            
+            runJob('/run_relax', data, 'Batch Relax');
+        }
+        
+        function runPhaseDiagram() {
+            const data = {
+                csv_file: document.getElementById('pd_csv_file').value,
+                elements: document.getElementById('pd_elements').value,
+                only_converged: document.getElementById('pd_only_converged').checked,
+                min_atoms: document.getElementById('pd_min_atoms').value,
+                max_atoms: document.getElementById('pd_max_atoms').value,
+                label: document.getElementById('pd_label').value,
+                out_dir: document.getElementById('pd_out_dir').value,
+                no_plot: document.getElementById('pd_no_plot').checked
+            };
+            
+            runJob('/run_phasediagram', data, 'Phase Diagram');
+        }
+        
+        function runJob(endpoint, data, jobName) {
+            showStatus(`Starting ${jobName}...`, 'info');
+            startOutputPolling();
+            
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => {
+                        throw new Error(err.error || 'Unknown error');
+                    });
+                }
+                return response.json();
+            })
+            .then(result => {
+                showStatus(result.message || `${jobName} started`, 'success');
+            })
+            .catch(error => {
+                showStatus(`Error: ${error.message}`, 'error');
+                console.error('Error:', error);
+            });
+        }
+        
+        // Start polling when page loads
+        window.addEventListener('load', () => {
+            startOutputPolling();
+        });
+    </script>
+</body>
+</html>

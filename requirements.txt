@@ -1,0 +1,19 @@
+# If you prefer a pure pip/uv workflow (outside conda), use this file:
+numpy>=1.26
+scipy
+pandas
+matplotlib
+networkx
+sympy
+tqdm
+ase>=3.22
+spglib
+pymatgen>=2024.8.24
+plotly>=5.24
+kaleido
+requests>=2.32
+charset-normalizer>=3.3
+fairchem-core>=2.0
+torch>=2.3
+mp-api>=0.44
+flask>=3.0  # For GUI
